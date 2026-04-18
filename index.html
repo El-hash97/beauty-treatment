@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <link rel="icon" type="image/png" href="SKS.png">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKS Beauty Treatment - Sistem Kasir</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="loginScreen" class="login-screen">
+        <div class="login-container">
+            <div class="login-header">
+                <h1>SKS Beauty Treatment</h1>
+                <p>Sistem Kasir</p>
+            </div>
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="username" class="form-label required">Username</label>
+                    <input type="text" id="username" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="password" class="form-label required">Password</label>
+                    <input type="password" id="password" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn--primary btn--full-width">Masuk</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="mainApp" class="main-app hidden">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>SKS Beauty</h2>
+                <p id="currentUserName"></p>
+                <p><small id="currentUserRole"></small></p>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#" class="nav-link active" data-section="dashboard">Dashboard</a></li>
+                <li><a href="#" class="nav-link" data-section="pos">Kasir (POS)</a></li>
+                <li><a href="#" class="nav-link owner-only" data-section="treatments">Kelola Treatment</a></li>
+                <li><a href="#" class="nav-link owner-only" data-section="users">Kelola User</a></li>
+                <li><a href="#" class="nav-link owner-only" data-section="members">Data Member</a></li>
+                <li><a href="#" class="nav-link" data-section="transactions">Riwayat Transaksi</a></li>
+                <li><a href="#" class="nav-link owner-only" data-section="settings">Pengaturan</a></li>
+                <li><a href="#" class="nav-link" id="logoutBtn">Keluar</a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <section id="dashboardSection" class="content-section active">
+                <div class="section-header">
+                    <h1>Dashboard</h1>
+                    <p>Ringkasan penjualan hari ini</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="todaySales">Rp 0</div>
+                        <div class="stat-label">Penjualan Hari Ini</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="todayTransactions">0</div>
+                        <div class="stat-label">Transaksi Hari Ini</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalTreatments">0</div>
+                        <div class="stat-label">Total Treatment</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="posSection" class="content-section">
+                <div class="pos-layout">
+                    <div class="pos-left">
+                        <div class="section-header">
+                            <h1>Point of Sale</h1>
+                            <div class="category-filters" id="categoryFilters"></div>
+                        </div>
+
+                        <div class="treatments-grid" id="treatmentsGrid"></div>
+                    </div>
+
+                    <div class="pos-right">
+                        <div class="cart-section">
+                            <h3>Keranjang</h3>
+
+                            <div class="customer-info">
+                                <div class="form-group">
+                                    <label for="customerType" class="form-label required">Jenis Pelanggan</label>
+                                    <select id="customerType" class="form-control">
+                                        <option value="non_member">Non Member</option>
+                                        <option value="member">Member</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group hidden" id="memberIdGroup">
+                                    <label for="memberId" class="form-label required">ID Member</label>
+                                    <input type="text" id="memberId" placeholder="Masukkan ID Member" class="form-control">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="customerName" class="form-label required">Nama Pelanggan</label>
+                                    <input type="text" id="customerName" placeholder="Nama Pelanggan" class="form-control">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="customerPhone" class="form-label required">No. Telepon</label>
+                                    <input type="text" id="customerPhone" placeholder="No. Telepon" class="form-control">
+                                </div>
+                            </div>
+
+                            <div class="cart-items" id="cartItems"></div>
+
+                            <div id="discountSection" class="discount-section hidden">
+                                <h4>Diskon</h4>
+                                <div class="discount-presets" id="discountPresets"></div>
+
+                                <div class="discount-custom">
+                                    <div class="discount-type">
+                                        <label>
+                                            <input type="radio" name="discountType" value="percentage" checked>
+                                            Persentase (%)
+                                        </label>
+                                        <label>
+                                            <input type="radio" name="discountType" value="fixed">
+                                            Nominal (Rp)
+                                        </label>
+                                    </div>
+
+                                    <div class="discount-input">
+                                        <input type="number" id="discountValue" placeholder="Nilai diskon" class="form-control" min="0">
+                                        <input type="text" id="discountReason" placeholder="Alasan diskon" class="form-control">
+                                        <button type="button" id="applyDiscountBtn" class="btn btn--secondary btn--sm">Terapkan Diskon</button>
+                                        <button type="button" id="clearDiscountBtn" class="btn btn--outline btn--sm hidden">Hapus Diskon</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="payment-section">
+                                <h4>Pembayaran</h4>
+
+                                <div class="form-group">
+                                    <label for="paymentMethod" class="form-label required">Jenis Pembayaran</label>
+                                    <select id="paymentMethod" class="form-control">
+                                        <option value="cash">Cash</option>
+                                        <option value="qris">QRIS</option>
+                                        <option value="transfer">Transfer Bank</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group hidden" id="bankNameGroup">
+                                    <label for="bankName" class="form-label required">Nama Bank</label>
+                                    <input type="text" id="bankName" class="form-control" placeholder="Tulis manual nama bank">
+                                </div>
+
+                                <div class="required-note">
+                                    <span class="asterisk">*</span> wajib diisi sebelum checkout
+                                </div>
+                            </div>
+
+                            <div class="cart-total">
+                                <div class="total-line">
+                                    <span>Subtotal:</span>
+                                    <span id="cartSubtotal">Rp 0</span>
+                                </div>
+
+                                <div class="total-line discount-line hidden" id="discountLine">
+                                    <span>Diskon:</span>
+                                    <span id="discountAmount">- Rp 0</span>
+                                </div>
+
+                                <div class="total-line final-total">
+                                    <span>Total:</span>
+                                    <span id="cartTotal">Rp 0</span>
+                                </div>
+
+                                <div class="cart-actions">
+                                    <button type="button" class="btn btn--primary btn--full-width" id="checkoutBtn">Checkout</button>
+                                    <button type="button" class="btn btn--outline btn--full-width" id="cancelPosTransactionBtn">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="treatmentsSection" class="content-section">
+                <div class="section-header">
+                    <h1>Kelola Treatment</h1>
+                    <button type="button" class="btn btn--primary" id="addTreatmentBtn">Tambah Treatment</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Nama Treatment</th>
+                                <th>Kategori</th>
+                                <th>Harga</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="treatmentsTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="usersSection" class="content-section">
+                <div class="section-header">
+                    <h1>Kelola User</h1>
+                    <button type="button" class="btn btn--primary" id="addUserBtn">Tambah User</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Nama</th>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="membersSection" class="content-section">
+                <div class="section-header">
+                    <h1>Data Member</h1>
+                    <button type="button" class="btn btn--primary" id="exportMembersBtn">Export Member</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID Member</th>
+                                <th>Nama</th>
+                                <th>No. Telepon</th>
+                                <th>Total Transaksi</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="membersTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="transactionsSection" class="content-section">
+                <div class="section-header">
+                    <h1>Riwayat Transaksi</h1>
+                    <div class="flex gap-8">
+                        <input type="date" id="dateFilter" class="form-control">
+                        <button type="button" class="btn btn--outline" id="exportBtn">Export Excel</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Jenis</th>
+                                <th>ID Member</th>
+                                <th>Pelanggan</th>
+                                <th>Items</th>
+                                <th>Subtotal</th>
+                                <th>Diskon</th>
+                                <th>Total</th>
+                                <th>Pembayaran</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="settingsSection" class="content-section">
+                <div class="section-header">
+                    <h1>Pengaturan</h1>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="card">
+                        <div class="card__body">
+                            <h3>Informasi Toko</h3>
+                            <form id="storeInfoForm">
+                                <div class="form-group">
+                                    <label class="form-label required" for="storeName">Nama Toko</label>
+                                    <input type="text" id="storeName" class="form-control" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label required" for="storePhone">Telepon</label>
+                                    <input type="text" id="storePhone" class="form-control" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label required" for="storeAddress">Alamat</label>
+                                    <textarea id="storeAddress" class="form-control" rows="3" required></textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="storeInstagram">Instagram</label>
+                                    <input type="text" id="storeInstagram" class="form-control">
+                                </div>
+
+                                <button type="submit" class="btn btn--primary">Simpan</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card" id="discountPresetsCard">
+                        <div class="card__body">
+                            <div class="flex justify-between items-center mb-8">
+                                <h3>Preset Diskon</h3>
+                                <button type="button" class="btn btn--primary btn--sm" id="addDiscountPresetBtn">Tambah Preset</button>
+                            </div>
+                            <div id="discountPresetsList"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="receiptModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Struk Pembayaran</h2>
+                <button type="button" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="receiptContent" class="receipt"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--outline" id="printReceiptBtn">Print</button>
+                <button type="button" class="btn btn--primary" id="closeReceiptBtn">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="treatmentModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="treatmentModalTitle">Tambah Treatment</h2>
+                <button type="button" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="treatmentForm">
+                    <div class="form-group">
+                        <label class="form-label required" for="treatmentName">Nama Treatment</label>
+                        <input type="text" id="treatmentName" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="treatmentCategory">Kategori</label>
+                        <div class="category-input-group">
+                            <select id="treatmentCategory" class="form-control" required>
+                                <option value="">Pilih Kategori</option>
+                            </select>
+                            <button type="button" class="btn btn--outline btn--sm" id="toggleNewCategoryBtn">+ Tambah Kategori</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group hidden" id="newCategoryGroup">
+                        <label class="form-label required" for="newCategoryName">Kategori Baru</label>
+                        <input type="text" id="newCategoryName" class="form-control" placeholder="Contoh: Laser Treatment">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="treatmentPrice">Harga</label>
+                        <input type="number" id="treatmentPrice" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="treatmentDescription">Deskripsi</label>
+                        <textarea id="treatmentDescription" class="form-control" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--outline" id="cancelTreatmentBtn">Batal</button>
+                <button type="button" class="btn btn--primary" id="saveTreatmentBtn">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="userModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="userModalTitle">Tambah User</h2>
+                <button type="button" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="userForm">
+                    <div class="form-group">
+                        <label class="form-label required" for="userName">Nama Lengkap</label>
+                        <input type="text" id="userName" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="userUsername">Username</label>
+                        <input type="text" id="userUsername" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="userPassword">Password</label>
+                        <input type="password" id="userPassword" class="form-control" required minlength="4">
+                        <small class="form-text">Minimal 4 karakter</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="userRole">Role</label>
+                        <select id="userRole" class="form-control" required>
+                            <option value="">Pilih Role</option>
+                            <option value="kasir">Kasir</option>
+                            <option value="owner">Owner</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--outline" id="cancelUserBtn">Batal</button>
+                <button type="button" class="btn btn--primary" id="saveUserBtn">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="transactionModal" class="modal hidden">
+        <div class="modal-content modal-content--lg">
+            <div class="modal-header">
+                <h2>Edit Transaksi</h2>
+                <button type="button" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="transactionForm">
+                    <div class="form-group">
+                        <label class="form-label required" for="editCustomerName">Nama Pelanggan</label>
+                        <input type="text" id="editCustomerName" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="editCustomerPhone">No. Telepon</label>
+                        <input type="text" id="editCustomerPhone" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Items</label>
+                        <div id="editTransactionItems"></div>
+                        <button type="button" class="btn btn--outline btn--sm" id="addTransactionItemBtn">Tambah Item</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="editPaymentMethod">Metode Pembayaran</label>
+                        <select id="editPaymentMethod" class="form-control">
+                            <option value="cash">Cash</option>
+                            <option value="qris">QRIS</option>
+                            <option value="transfer">Transfer Bank</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group hidden" id="editBankNameGroup">
+                        <label class="form-label required" for="editBankName">Nama Bank</label>
+                        <input type="text" id="editBankName" class="form-control" placeholder="Tulis nama bank">
+                    </div>
+                </form>
+
+                <div class="transaction-total">
+                    <div class="total-line">
+                        <span>Subtotal:</span>
+                        <span id="editSubtotal">Rp 0</span>
+                    </div>
+                    <div class="total-line">
+                        <span>Total:</span>
+                        <span id="editTotal">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--outline" id="cancelTransactionBtn">Batal</button>
+                <button type="button" class="btn btn--primary" id="saveTransactionBtn">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="discountPresetModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="discountPresetModalTitle">Tambah Preset Diskon</h2>
+                <button type="button" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="discountPresetForm">
+                    <div class="form-group">
+                        <label class="form-label required" for="presetName">Nama Preset</label>
+                        <input type="text" id="presetName" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="presetType">Tipe Diskon</label>
+                        <select id="presetType" class="form-control" required>
+                            <option value="percentage">Persentase (%)</option>
+                            <option value="fixed">Nominal (Rp)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="presetValue">Nilai</label>
+                        <input type="number" id="presetValue" class="form-control" required min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="presetDescription">Deskripsi</label>
+                        <input type="text" id="presetDescription" class="form-control">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--outline" id="cancelPresetBtn">Batal</button>
+                <button type="button" class="btn btn--primary" id="savePresetBtn">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="modal hidden">
+        <div class="modal-content modal-content--sm">
+            <div class="modal-header">
+                <h2 id="confirmTitle">Konfirmasi</h2>
+                <button type="button" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--outline" id="confirmCancelBtn">Batal</button>
+                <button type="button" class="btn btn--primary" id="confirmOkBtn">Ya</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
