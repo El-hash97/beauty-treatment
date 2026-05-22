@@ -13,7 +13,12 @@
       "mcp__Claude_Preview__preview_start",
       "Bash(taskkill //PID 1392 //F)",
       "Bash(dir \"C:\\\\Users\\\\El\\\\Downloads\\\\Telegram Desktop\\\\kasir-sks-enhanced \\(2\\)\\\\kasir-sks-enhanced\\\\public\")",
-      "Bash(dir \"C:\\\\Users\\\\El\\\\Downloads\\\\Telegram Desktop\\\\kasir-sks-enhanced \\(2\\)\\\\kasir-sks-enhanced\\\\public\" /B)"
+      "Bash(dir \"C:\\\\Users\\\\El\\\\Downloads\\\\Telegram Desktop\\\\kasir-sks-enhanced \\(2\\)\\\\kasir-sks-enhanced\\\\public\" /B)",
+      "Read(//c/Users/El/Downloads/Telegram Desktop/kasir-sks-enhanced \\(2\\)/**)",
+      "Bash(powershell -Command \"Compress-Archive -Path 'kasir-sks-enhanced' -DestinationPath 'kasir-sks-enhanced-final.zip' -Force\")",
+      "Bash(7z a *)",
+      "Bash(python3)",
+      "PowerShell(New-Item *)"
     ]
   }
 }

@@ -1,18 +1,20 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
-const { prepare } = require('../database');
+const { query, queryOne, queryRun } = require('../database');
 const { authenticate, requireOwner } = require('../middleware/auth');
 
 const router = express.Router();
 
-router.get('/', authenticate, requireOwner, (req, res) => {
-  const users = prepare(
-    'SELECT id, username, name, role, created_at FROM users ORDER BY id ASC'
-  ).all();
-  res.json(users);
+router.get('/', authenticate, requireOwner, async (req, res) => {
+  try {
+    res.json(await query('SELECT id, username, name, role, created_at FROM users ORDER BY id ASC'));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Terjadi kesalahan server' });
+  }
 });
 
-router.post('/', authenticate, requireOwner, (req, res) => {
+router.post('/', authenticate, requireOwner, async (req, res) => {
   const { username, password, name, role } = req.body;
   if (!username || !password || !name || !role)
     return res.status(400).json({ error: 'Semua field wajib diisi' });
@@ -21,54 +23,60 @@ router.post('/', authenticate, requireOwner, (req, res) => {
 
   try {
     const hash = bcrypt.hashSync(password, 10);
-    const result = prepare(
-      'INSERT INTO users (username, password, name, role) VALUES (?, ?, ?, ?)'
-    ).run(username.trim().toLowerCase(), hash, name.trim(), role);
-    res.status(201).json({ id: result.lastInsertRowid, username, name, role });
+    const result = await queryRun(
+      'INSERT INTO users (username, password, name, role) VALUES ($1, $2, $3, $4) RETURNING id',
+      [username.trim().toLowerCase(), hash, name.trim(), role]
+    );
+    res.status(201).json({ id: result.lastInsertId, username, name, role });
   } catch (e) {
-    if (e.message.includes('UNIQUE'))
-      return res.status(400).json({ error: 'Username sudah digunakan' });
-    throw e;
+    if (e.code === '23505') return res.status(400).json({ error: 'Username sudah digunakan' });
+    console.error(e);
+    res.status(500).json({ error: 'Terjadi kesalahan server' });
   }
 });
 
-router.put('/:id', authenticate, requireOwner, (req, res) => {
+router.put('/:id', authenticate, requireOwner, async (req, res) => {
   const { id } = req.params;
   const { username, password, name, role } = req.body;
 
-  const user = prepare('SELECT * FROM users WHERE id = ?').get(id);
-  if (!user) return res.status(404).json({ error: 'User tidak ditemukan' });
-
-  const newUsername = (username || user.username).trim().toLowerCase();
-  const newName = (name || user.name).trim();
-  const newRole = role || user.role;
-
   try {
+    const user = await queryOne('SELECT * FROM users WHERE id = $1', [id]);
+    if (!user) return res.status(404).json({ error: 'User tidak ditemukan' });
+
+    const newUsername = (username || user.username).trim().toLowerCase();
+    const newName = (name || user.name).trim();
+    const newRole = role || user.role;
+
     if (password) {
       const hash = bcrypt.hashSync(password, 10);
-      prepare('UPDATE users SET username=?, password=?, name=?, role=? WHERE id=?')
-        .run(newUsername, hash, newName, newRole, id);
+      await queryRun('UPDATE users SET username=$1, password=$2, name=$3, role=$4 WHERE id=$5',
+        [newUsername, hash, newName, newRole, id]);
     } else {
-      prepare('UPDATE users SET username=?, name=?, role=? WHERE id=?')
-        .run(newUsername, newName, newRole, id);
+      await queryRun('UPDATE users SET username=$1, name=$2, role=$3 WHERE id=$4',
+        [newUsername, newName, newRole, id]);
     }
     res.json({ success: true });
   } catch (e) {
-    if (e.message.includes('UNIQUE'))
-      return res.status(400).json({ error: 'Username sudah digunakan' });
-    throw e;
+    if (e.code === '23505') return res.status(400).json({ error: 'Username sudah digunakan' });
+    console.error(e);
+    res.status(500).json({ error: 'Terjadi kesalahan server' });
   }
 });
 
-router.delete('/:id', authenticate, requireOwner, (req, res) => {
-  const { id } = req.params;
-  const user = prepare('SELECT * FROM users WHERE id = ?').get(id);
-  if (!user) return res.status(404).json({ error: 'User tidak ditemukan' });
-  if (user.username === 'christy')
-    return res.status(400).json({ error: 'Akun default tidak dapat dihapus' });
+router.delete('/:id', authenticate, requireOwner, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = await queryOne('SELECT * FROM users WHERE id = $1', [id]);
+    if (!user) return res.status(404).json({ error: 'User tidak ditemukan' });
+    if (user.username === 'christy')
+      return res.status(400).json({ error: 'Akun default tidak dapat dihapus' });
 
-  prepare('DELETE FROM users WHERE id = ?').run(id);
-  res.json({ success: true });
+    await queryRun('DELETE FROM users WHERE id = $1', [id]);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Terjadi kesalahan server' });
+  }
 });
 
 module.exports = router;
